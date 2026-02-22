@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SHELLUX — Premium Mobile Phone Covers | Wear Your Phone. Own Your Style.</title>
+    <meta name="description"
+        content="Shop SHELLUX — luxury phone covers for iPhone and Samsung. Drop protection meets designer aesthetics. Free shipping above ₹499." />
+    <meta name="keywords"
+        content="phone cover, mobile case, iPhone case, Samsung case, premium phone case India, SHELLUX" />
+    <meta property="og:title" content="SHELLUX — Premium Mobile Phone Covers" />
+    <meta property="og:description" content="Wear Your Phone. Own Your Style." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&display=swap"
+        rel="stylesheet" />
+    <script src="https://code.iconify.design/iconify-icon/1.0.8/iconify-icon.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="assets/css/main.css" />
+</head>
+
+<body>
+
+    <!-- ── SCROLL PROGRESS BAR ── -->
+    <div id="scroll-progress"></div>
+
+    <!-- ── TOAST CONTAINER ── -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- ── NAVBAR ── -->
+    <nav class="navbar" id="navbar">
+        <a href="index.html" class="nav-logo" aria-label="SHELLUX Home">
+            <img src="assets/images/logo.svg" alt="SHELLUX" height="36" />
+        </a>
+        <ul class="nav-links">
+            <li><a href="#hero">Home</a></li>
+            <li><a href="#products">Shop</a></li>
+            <li><a href="#products" onclick="filterProducts('iPhone');return false;">iPhone</a></li>
+            <li><a href="#products" onclick="filterProducts('Samsung');return false;">Samsung</a></li>
+            <li><a href="#why">About</a></li>
+        </ul>
+        <div class="nav-icons">
+            <button class="nav-icon-btn" id="search-btn" aria-label="Search">
+                <iconify-icon icon="ph:magnifying-glass-bold"></iconify-icon>
+            </button>
+            <button class="nav-icon-btn" id="wishlist-nav-btn" aria-label="Wishlist">
+                <iconify-icon icon="ph:heart-bold"></iconify-icon>
+            </button>
+            <button class="nav-icon-btn" id="cart-btn" aria-label="Cart">
+                <iconify-icon icon="ph:shopping-bag-bold"></iconify-icon>
+                <span class="cart-badge" id="cart-badge" style="display:none">0</span>
+            </button>
+            <!-- Profile: shows avatar when logged in, login icon when not -->
+            <div class="profile-wrap" id="profile-wrap">
+                <button class="nav-icon-btn" id="profile-btn" aria-label="Account">
+                    <iconify-icon icon="ph:user-bold" id="profile-icon"></iconify-icon>
+                    <img id="profile-img" src="" alt=""
+                        style="display:none;width:28px;height:28px;border-radius:50%;object-fit:cover" />
+                </button>
+                <div class="profile-dropdown" id="profile-dropdown" style="display:none">
+                    <div class="profile-dropdown-name" id="dropdown-name">My Account</div>
+                    <a href="admin.html" id="admin-link" style="display:none">⚙️ Admin Dashboard</a>
+                    <a href="#" onclick="openOrderHistory(); return false;">📦 My Orders</a>
+                    <a href="#" onclick="signOut(); return false;">🚪 Sign Out</a>
+                </div>
+            </div>
+        </div>
+        <div class="hamburger" id="hamburger">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <!-- ── MOBILE MENU ── -->
+    <div class="mobile-menu" id="mobile-menu">
+        <a href="#hero" class="mob-link">Home</a>
+        <a href="#products" class="mob-link">Shop</a>
+        <a href="#products" onclick="filterProducts('iPhone')" class="mob-link">iPhone</a>
+        <a href="#products" onclick="filterProducts('Samsung')" class="mob-link">Samsung</a>
+        <a href="#why" class="mob-link">About</a>
+    </div>
+
+    <!-- ── HERO ── -->
+    <section class="hero" id="hero">
+        <div class="hero-bg">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+        </div>
+        <div class="hero-content">
+            <div class="hero-text">
+                <div class="hero-badge">
+                    <span class="badge-dot"></span>New Collection 2025 — Now Live
+                </div>
+                <h1 class="hero-headline">
+                    Wear Your<br /><span class="grad">Phone.</span><br />Own Your Style.
+                </h1>
+                <p class="hero-sub">Ultra-premium phone covers crafted for iPhone &amp; Samsung. Drop protection meets
+                    designer aesthetics.</p>
+                <div class="hero-ctas">
+                    <button class="btn-primary"
+                        onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Shop
+                        Now</button>
+                    <button class="btn-secondary"
+                        onclick="document.getElementById('categories').scrollIntoView({behavior:'smooth'})">Explore
+                        Collection</button>
+                </div>
+            </div>
+            <div class="hero-visual" id="hero-visual">
+                <div class="phone-mockup" id="phone-tilt">
+                    <div class="phone-glow"></div>
+                    <div class="phone-notch"></div>
+                    <div class="phone-screen">
+                        <img src="https://picsum.photos/400/500?random=100" alt="Phone case preview" loading="lazy" />
+                    </div>
+                    <div class="phone-case-overlay"></div>
+                </div>
+            </div>
+        </div>
+        <div class="scroll-indicator"
+            onclick="document.getElementById('categories').scrollIntoView({behavior:'smooth'})">
+            <span>SCROLL</span>
+            <div class="scroll-arrow"></div>
+        </div>
+    </section>
+
+    <!-- ── CATEGORIES ── -->
+    <section class="section" id="categories">
+        <div class="section-header reveal">
+            <p class="section-label">Browse By Brand</p>
+            <h2 class="section-title">Choose Your <span class="accent">Device</span></h2>
+        </div>
+        <div class="filter-tabs" id="filter-tabs">
+            <button class="filter-tab active" data-brand="all">All Cases</button>
+            <button class="filter-tab" data-brand="iPhone">🍎 iPhone</button>
+            <button class="filter-tab" data-brand="Samsung">🌀 Samsung</button>
+        </div>
+        <div class="categories-bar" id="categories-bar"></div>
+    </section>
+
+    <!-- ── PRODUCTS ── -->
+    <section class="section" id="products">
+        <div class="section-header reveal">
+            <p class="section-label">Featured Collection</p>
+            <h2 class="section-title">Our <span class="accent">Best Cases</span></h2>
+        </div>
+        <div class="products-grid" id="products-grid" role="list"></div>
+    </section>
+
+    <!-- ── WHY SHELLUX ── -->
+    <section class="section why-section" id="why">
+        <div class="section-header reveal">
+            <p class="section-label">Why Choose Us</p>
+            <h2 class="section-title">Built Different. <span class="accent">By Design.</span></h2>
+        </div>
+        <div class="why-grid">
+            <div class="why-card reveal">
+                <div class="why-icon">🛡️</div>
+                <h3>Military-Grade Drop Protection</h3>
+                <p>Dual-layer shock absorption. Survives drops from 2 meters — MIL-STD-810G tested.</p>
+            </div>
+            <div class="why-card reveal">
+                <div class="why-icon">📐</div>
+                <h3>Ultra-Slim Precision Fit</h3>
+                <p>0.9mm slim profile. Every port, button, camera cut-out machined to exact tolerances.</p>
+            </div>
+            <div class="why-card reveal">
+                <div class="why-icon">📡</div>
+                <h3>Wireless Charging Ready</h3>
+                <p>Compatible with Qi, MagSafe, and all fast wireless chargers. Case stays on — always.</p>
+            </div>
+            <div class="why-card reveal">
+                <div class="why-icon">💎</div>
+                <h3>Premium Materials Only</h3>
+                <p>Aircraft-grade polycarbonate, genuine leather, temperature-resistant TPU.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── STATS ── -->
+    <section class="stats-section" id="stats">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number" data-target="50000" data-suffix="+">0</div>
+                <div class="stat-label">Orders Shipped</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="4.9" data-suffix="★" data-decimals="1">0</div>
+                <div class="stat-label">Average Rating</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="30" data-suffix="-Day">0</div>
+                <div class="stat-label">Returns Policy</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="499" data-prefix="₹" data-suffix="+">0</div>
+                <div class="stat-label">Free Shipping Above</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── REVIEWS ── -->
+    <section class="section" id="reviews">
+        <div class="section-header reveal">
+            <p class="section-label">Customer Love</p>
+            <h2 class="section-title">What They're <span class="accent">Saying</span></h2>
+        </div>
+        <div class="reviews-track" id="reviews-track"></div>
+    </section>
+
+    <!-- ── FOOTER ── -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <h3>SHELLUX</h3>
+                <p>Premium mobile covers for iPhone and Samsung. Designed for those who refuse to compromise on style or
+                    protection.</p>
+                <div class="social-links">
+                    <a href="#" class="social-link" aria-label="Instagram"><iconify-icon
+                            icon="ph:instagram-logo-bold"></iconify-icon></a>
+                    <a href="#" class="social-link" aria-label="Twitter"><iconify-icon
+                            icon="ph:twitter-logo-bold"></iconify-icon></a>
+                    <a href="#" class="social-link" aria-label="YouTube"><iconify-icon
+                            icon="ph:youtube-logo-bold"></iconify-icon></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#products">All Cases</a></li>
+                    <li><a href="#products" onclick="filterProducts('iPhone')">iPhone Cases</a></li>
+                    <li><a href="#products" onclick="filterProducts('Samsung')">Samsung Cases</a></li>
+                    <li><a href="#why">About Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Returns & Refunds</a></li>
+                    <li><a href="#">Shipping Policy</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Stay Updated</h4>
+                <p style="font-size:.85rem;color:var(--text-dim);margin-bottom:.75rem">Exclusive drops &amp; offers.</p>
+                <div class="newsletter-input-wrap">
+                    <input type="email" class="newsletter-input" id="newsletter-email" placeholder="your@email.com" />
+                    <button class="btn-newsletter" onclick="subscribeNewsletter()">→</button>
+                </div>
+                <p style="font-size:.75rem;color:var(--text-dim);margin-top:.75rem">📍 Mumbai, India &nbsp;|&nbsp; 📧
+                    hello@shellux.in</p>
+            </div>
+        </div>
+        <div class="footer-divider"></div>
+        <div class="footer-bottom">
+            <span>© 2025 SHELLUX. All rights reserved.</span>
+            <span>Made with ❤️ in India 🇮🇳</span>
+        </div>
+    </footer>
+
+    <!-- ── PRODUCT MODAL ── -->
+    <div class="modal-overlay" id="product-modal-overlay">
+        <div class="product-modal" id="product-modal">
+            <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+            <div class="modal-gallery">
+                <img id="modal-main-img" class="modal-main-img" src="" alt="" />
+                <div class="modal-thumbs" id="modal-thumbs"></div>
+            </div>
+            <div class="modal-info">
+                <div>
+                    <span class="product-compat" id="modal-compat"></span>
+                    <h2 class="modal-name" id="modal-name"></h2>
+                </div>
+                <div class="modal-price-wrap">
+                    <span class="modal-price" id="modal-price"></span>
+                    <span class="modal-original" id="modal-original"></span>
+                    <span class="modal-discount" id="modal-discount"></span>
+                </div>
+                <div>
+                    <p class="modal-label">COLOR</p>
+                    <div class="color-swatches" id="modal-swatches"></div>
+                    <div class="color-label-txt" id="color-label-txt"></div>
+                </div>
+                <div>
+                    <p class="modal-label">BRAND</p>
+                    <select class="modal-select" id="modal-brand-select" onchange="onModalBrandChange()">
+                        <option value="iPhone">iPhone</option>
+                        <option value="Samsung">Samsung</option>
+                    </select>
+                </div>
+                <div>
+                    <p class="modal-label">COMPATIBLE MODEL</p>
+                    <select class="modal-select" id="modal-model-select">
+                        <option>Select Model</option>
+                    </select>
+                </div>
+                <div>
+                    <p class="modal-label">QUANTITY</p>
+                    <div class="qty-stepper">
+                        <button class="qty-btn" id="qty-minus">−</button>
+                        <span class="qty-val" id="qty-val">1</span>
+                        <button class="qty-btn" id="qty-plus">+</button>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-modal-cart" id="modal-add-cart">Add to Cart</button>
+                    <button class="btn-modal-buy" id="modal-buy-now">Buy Now</button>
+                </div>
+                <div class="accordion" id="acc-desc">
+                    <div class="accordion-header" onclick="toggleAccordion('acc-desc')">
+                        <span>Product Description</span><span class="accordion-arrow">▾</span>
+                    </div>
+                    <div class="accordion-body">
+                        <div class="accordion-body-inner" id="modal-desc-text"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── CART SIDEBAR ── -->
+    <div class="cart-overlay" id="cart-overlay">
+        <div class="cart-sidebar" id="cart-sidebar">
+            <div class="cart-header">
+                <h3>Your Cart 🛍️</h3>
+                <button class="cart-close" id="cart-close">✕</button>
+            </div>
+            <div class="cart-items" id="cart-items-list"></div>
+            <div class="cart-footer" id="cart-footer" style="display:none">
+                <div class="cart-summary-row"><span>Subtotal</span><span id="cart-subtotal">₹0</span></div>
+                <div class="cart-summary-row"><span>Shipping</span><span id="cart-shipping">₹49</span></div>
+                <div class="cart-shipping-note" id="cart-shipping-note"></div>
+                <div class="cart-total"><span>Total</span><span id="cart-total">₹0</span></div>
+                <a class="btn-checkout" id="checkout-btn" href="checkout.html">Proceed to Checkout →</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── AUTH MODAL ── -->
+    <div class="auth-modal" id="auth-modal">
+        <div class="auth-box">
+            <button class="auth-close-btn" onclick="closeAuth()">✕</button>
+            <div class="auth-logo"><img src="assets/images/logo.svg" alt="SHELLUX" height="40" /></div>
+            <h2 class="auth-title" id="auth-title">Welcome to SHELLUX</h2>
+            <p class="auth-sub" id="auth-sub">Sign in to save your cart &amp; track orders</p>
+
+            <!-- Google Button -->
+            <!-- ── GOOGLE AUTH: sign in with OAuth ── -->
+            <button class="btn-google" id="google-btn" onclick="signInWithGoogle()">
+                <svg width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                        fill="#4285F4" />
+                    <path
+                        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                        fill="#34A853" />
+                    <path
+                        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                        fill="#FBBC05" />
+                    <path
+                        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                        fill="#EA4335" />
+                </svg>
+                Continue with Google
+            </button>
+
+            <div class="auth-divider">or</div>
+
+            <div class="auth-tabs">
+                <span class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</span>
+                <span class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</span>
+            </div>
+
+            <div id="signup-name-wrap" style="display:none" class="form-group">
+                <label>Full Name</label>
+                <input type="text" class="form-input" id="auth-name" placeholder="Arjun Sharma" />
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" class="form-input" id="auth-email" placeholder="arjun@email.com" />
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" class="form-input" id="auth-password" placeholder="••••••••" />
+            </div>
+            <button class="btn-auth" id="auth-submit" onclick="submitAuth()">Sign In</button>
+        </div>
+    </div>
+
+    <!-- ── SEARCH OVERLAY ── -->
+    <div class="search-overlay" id="search-overlay">
+        <div class="search-box">
+            <div class="search-input-wrap">
+                <iconify-icon icon="ph:magnifying-glass-bold" class="search-icon-wrap"></iconify-icon>
+                <input type="search" class="search-input" id="search-input"
+                    placeholder="Search — iPhone 15 Pro, S24 Ultra..." />
+                <button class="search-close-btn" onclick="closeSearch()">✕</button>
+            </div>
+            <div class="search-results" id="search-results"></div>
+        </div>
+    </div>
+
+    <!-- ── ORDER HISTORY MODAL ── -->
+    <div class="auth-modal" id="orders-modal" style="z-index:10001">
+        <div class="auth-box" style="max-width:620px;width:95vw">
+            <button class="auth-close-btn" onclick="closeOrderHistory()">✕</button>
+            <h2 class="auth-title" style="margin-bottom:1.5rem">📦 My Orders</h2>
+            <div id="orders-list"
+                style="max-height:60vh;overflow-y:auto;display:flex;flex-direction:column;gap:.875rem">
+                <div style="text-align:center;padding:2rem;color:var(--text-dim)">
+                    <div class="spinner" style="margin:0 auto 1rem"></div>
+                    Loading orders...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/app.js"></script>
+
+</body>
+
+</html>

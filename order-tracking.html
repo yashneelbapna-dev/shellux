@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Order — SHELLUX</title>
+    <link rel="icon" href="assets/images/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="assets/css/main.css" />
+    <style>
+        .tracking-page {
+            min-height: 100vh;
+            padding: calc(var(--nav-h) + 2rem) 5vw 4rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .tracking-container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .tracking-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 2.5rem;
+            backdrop-filter: blur(20px);
+            box-shadow: var(--glass-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .tracking-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .order-id-badge {
+            background: rgba(124, 92, 252, 0.1);
+            color: var(--violet);
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 0.75rem;
+        }
+
+        .tracking-title {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.8rem;
+            color: var(--text);
+        }
+
+        /* ── TIMELINE STYLES ── */
+        .timeline {
+            position: relative;
+            padding-left: 45px;
+            margin-top: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 14px;
+            top: 5px;
+            bottom: 5px;
+            width: 2px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .timeline-step {
+            position: relative;
+            margin-bottom: 2.5rem;
+        }
+
+        .timeline-step:last-child {
+            margin-bottom: 0;
+        }
+
+        .step-icon {
+            position: absolute;
+            left: -45px;
+            top: 2px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #1a1a24;
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            z-index: 1;
+            transition: all 0.4s;
+        }
+
+        .timeline-step.completed .step-icon {
+            background: var(--violet);
+            border-color: var(--violet);
+            color: white;
+            box-shadow: 0 0 15px rgba(124, 92, 252, 0.3);
+        }
+
+        .timeline-step.current .step-icon {
+            background: #1a1a24;
+            border-color: var(--violet);
+            color: var(--violet);
+            box-shadow: 0 0 20px rgba(124, 92, 252, 0.2);
+        }
+
+        .timeline-step.current .step-icon::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid var(--violet);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.95);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        .step-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .step-label {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text-dim);
+        }
+
+        .timeline-step.completed .step-label,
+        .timeline-step.current .step-label {
+            color: var(--text);
+        }
+
+        .step-time {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            font-family: 'DM Mono', monospace;
+        }
+
+        .step-note {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        /* ── SUMMARY CARD ── */
+        .summary-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+        }
+
+        .summary-item {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .summary-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .summary-item img {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .summary-details h4 {
+            font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+
+        .summary-details p {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+        }
+
+        .order-meta-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .meta-group label {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .meta-group span {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .loading-tracking {
+            text-align: center;
+            padding: 4rem;
+        }
+
+        @media (max-width: 480px) {
+            .order-meta-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar scrolled">
+        <a href="index.html" class="nav-logo"><img src="assets/images/logo.svg" alt="SHELLUX" height="34" /></a>
+        <a href="index.html" style="font-size: 0.85rem; color: var(--text-dim);">← Back Home</a>
+    </nav>
+
+    <main class="tracking-page">
+        <div class="tracking-container" id="tracking-content">
+            <div class="loading-tracking">
+                <div class="spinner"></div>
+                <p style="margin-top: 1rem; color: var(--text-dim);">Fetching order details...</p>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+        // Initialize Supabase (Hardcoded for this workspace)
+        const SUPABASE_URL = "https://mjbwfxoaeusbxryulure.supabase.co";
+        const SUPABASE_ANON_KEY = document.cookie.match(/sb-anon-key=([^;]+)/)?.[1] || ""; // Attempt to get from cookie or just use fallback
+
+        // Since I don't have the anon key easily here, I'll rely on the global one if it exists or user being logged in
+        // Realistically, in this project app.js handles init. I will try to use the existing logic.
+
+        async function initTracking() {
+            const params = new URLSearchParams(window.location.search);
+            const orderId = params.get('id');
+            if (!orderId) {
+                document.getElementById('tracking-content').innerHTML = `
+                    <div class="tracking-card" style="text-align:center">
+                        <h2 style="margin-bottom:1rem">Order ID Missing</h2>
+                        <p style="color:var(--text-dim)">Please check your email for the correct tracking link.</p>
+                        <a href="index.html" class="btn-primary" style="margin-top:2rem">Go to Home</a>
+                    </div>
+                `;
+                return;
+            }
+
+            const sb = window.supabaseClient; // Assuming app.js initialized it
+            if (!sb) {
+                // If not initialized, wait a bit
+                setTimeout(initTracking, 500);
+                return;
+            }
+
+            try {
+                // Fetch order
+                const { data: order, error } = await sb.from('orders').select('*').eq('id', orderId).single();
+
+                if (error || !order) {
+                    throw new Error(error?.message || "Order not found");
+                }
+
+                renderOrder(order);
+
+                // Real-time updates
+                sb.channel('order_updates')
+                    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${orderId}` }, payload => {
+                        console.log('Order updated:', payload.new);
+                        renderOrder(payload.new);
+                    })
+                    .subscribe();
+
+            } catch (err) {
+                document.getElementById('tracking-content').innerHTML = `
+                    <div class="tracking-card" style="text-align:center">
+                        <h2 style="margin-bottom:1rem">Order Not Found</h2>
+                        <p style="color:var(--text-dim)">${err.message}</p>
+                        <a href="index.html" class="btn-primary" style="margin-top:2rem">Go to Home</a>
+                    </div>
+                `;
+            }
+        }
+
+        function renderOrder(order) {
+            const steps = ['ordered', 'confirmed', 'packed', 'shipped', 'out_for_delivery', 'delivered'];
+            const stepLabels = {
+                ordered: 'Order Placed',
+                confirmed: 'Order Confirmed',
+                packed: 'Ready for Dispatch',
+                shipped: 'Shipped',
+                out_for_delivery: 'Out for Delivery',
+                delivered: 'Delivered',
+                cancelled: 'Cancelled'
+            };
+
+            const currentIndex = steps.indexOf(order.status || 'ordered');
+            const history = order.status_history || [];
+
+            const timelineHtml = steps.map((s, i) => {
+                const isCompleted = i < currentIndex || (order.status === 'delivered' && i === 5);
+                const isCurrent = (i === currentIndex) && order.status !== 'delivered';
+                if (order.status === 'delivered') { /* delivered is final */ }
+
+                // Find time from history
+                const histEntry = history.find(h => h.status === s);
+                const timeStr = histEntry ? new Date(histEntry.timestamp).toLocaleString('en-IN', {
+                    day: 'short', month: 'short', hour: '2-digit', minute: '2-digit'
+                }) : 'Pending';
+
+                return `
+                    <div class="timeline-step ${isCompleted ? 'completed' : ''} ${isCurrent ? 'current' : ''}">
+                        <div class="step-icon">${isCompleted ? '✓' : i + 1}</div>
+                        <div class="step-info">
+                            <div class="step-label">${stepLabels[s]}</div>
+                            <div class="step-time">${timeStr}</div>
+                            ${histEntry?.note ? `<div class="step-note">${histEntry.note}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const itemsHtml = (order.items || []).map(item => `
+                <div class="summary-item">
+                    <img src="${item.images?.[0] || 'assets/images/placeholder.jpg'}" alt="${item.name}">
+                    <div class="summary-details">
+                        <h4>${item.name}</h4>
+                        <p>${item.selectedModel || ''} × ${item.qty || 1}</p>
+                    </div>
+                    <div style="margin-left:auto; font-weight:600; font-size: 0.9rem;">₹${(item.price * (item.qty || 1)).toLocaleString('en-IN')}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('tracking-content').innerHTML = `
+                <div class="tracking-card">
+                    <div class="tracking-header">
+                        <div class="order-id-badge">ORDER #${order.id.slice(0, 8).toUpperCase()}</div>
+                        <h1 class="tracking-title">Track Your Package</h1>
+                    </div>
+                    
+                    <div class="timeline">
+                        ${timelineHtml}
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <h3 style="margin-bottom:1.5rem; font-family:Syne,sans-serif;">Order Summary</h3>
+                    <div class="items-list">
+                        ${itemsHtml}
+                    </div>
+                    <div class="order-meta-info">
+                        <div class="meta-group">
+                            <label>Delivery Address</label>
+                            <span>${order.address?.street || ''}, ${order.address?.city || ''}</span>
+                        </div>
+                        <div class="meta-group">
+                            <label>Total Amount</label>
+                            <span style="font-weight:700; color:var(--violet);">₹${order.total.toLocaleString('en-IN')}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Wait for app.js to initialize supabase
+        window.addEventListener('load', initTracking);
+    </script>
+    <script src="assets/js/app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout — SHELLUX</title>
+    <link rel="icon" href="assets/images/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="assets/css/main.css" />
+    <script src="assets/js/mailer.js"></script>
+    <style>
+        .checkout-page {
+            min-height: 100vh;
+            padding: calc(var(--nav-h) + 3rem) 5vw 4rem;
+        }
+
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 2rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .checkout-form-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+        }
+
+        .checkout-title {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-section-label {
+            font-size: .75rem;
+            letter-spacing: .15em;
+            color: var(--violet);
+            text-transform: uppercase;
+            margin: 1.25rem 0 .75rem;
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .order-summary-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 1.75rem;
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: calc(var(--nav-h) + 1rem);
+            height: fit-content;
+        }
+
+        .order-item {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            padding: .75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+        }
+
+        .order-item:last-of-type {
+            border-bottom: none;
+        }
+
+        .order-item img {
+            width: 56px;
+            height: 56px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .order-item-name {
+            font-family: 'Syne', sans-serif;
+            font-weight: 600;
+            font-size: .88rem;
+        }
+
+        .order-item-meta {
+            font-size: .75rem;
+            color: var(--text-dim);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: .88rem;
+            color: var(--text-dim);
+            padding: .375rem 0;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.2rem;
+            padding: .75rem 0 0;
+            border-top: 1px solid var(--glass-border);
+            margin-top: .5rem;
+        }
+
+        .btn-cod {
+            width: 100%;
+            padding: 16px;
+            border-radius: 14px;
+            font-family: 'DM Mono', monospace;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .75rem;
+            transition: all .3s;
+            box-shadow: 0 0 30px rgba(56, 239, 125, .25);
+            margin-top: 1rem;
+        }
+
+        .btn-cod:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 50px rgba(56, 239, 125, .45);
+        }
+
+        .btn-cod:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .spinner-inline {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: conic-gradient(rgba(255, 255, 255, .9) 0deg, transparent 270deg);
+            animation: spin .8s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .checkout-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar scrolled"
+        style="position:relative;backdrop-filter:blur(20px);border-bottom:1px solid var(--glass-border)">
+        <a href="index.html" class="nav-logo"><img src="assets/images/logo.svg" alt="SHELLUX" height="36" /></a>
+        <span style="font-family:Syne,sans-serif;font-weight:700;font-size:1rem">Checkout</span>
+        <a href="index.html" style="font-size:.85rem;color:var(--text-dim);font-family:DM Mono,monospace">← Back to
+            shop</a>
+    </nav>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <main class="checkout-page">
+        <div class="checkout-grid">
+            <!-- ── Left: Address Form ── -->
+            <div class="checkout-form-card">
+                <h1 class="checkout-title">Delivery Details</h1>
+
+                <p class="form-section-label">Contact Information</p>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">Full Name *</label>
+                        <input type="text" class="form-input" id="ch-name" placeholder="Arjun Sharma" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email *</label>
+                        <input type="email" class="form-input" id="ch-email" placeholder="arjun@email.com" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone Number *</label>
+                    <input type="tel" class="form-input" id="ch-phone" placeholder="+91 9876543210" maxlength="10"
+                        required />
+                </div>
+
+                <p class="form-section-label">Shipping Address</p>
+                <div class="form-group">
+                    <label class="form-label">Address Line 1 *</label>
+                    <input type="text" class="form-input" id="ch-address" placeholder="123, MG Road, Bandra West"
+                        required />
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">City *</label>
+                        <input type="text" class="form-input" id="ch-city" placeholder="Mumbai" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">State *</label>
+                        <input type="text" class="form-input" id="ch-state" placeholder="Maharashtra" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Pincode *</label>
+                    <input type="text" class="form-input" id="ch-pincode" placeholder="400001" maxlength="6" required />
+                </div>
+
+                <!-- ── COD BUTTON ── -->
+                <div
+                    style="margin-top:1.25rem;padding:1rem;background:rgba(56,239,125,.06);border:1px solid rgba(56,239,125,.15);border-radius:14px">
+                    <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem">
+                        <span style="font-size:1.2rem">🚚</span>
+                        <span style="font-family:Syne,sans-serif;font-weight:700;font-size:.95rem">Cash on
+                            Delivery</span>
+                    </div>
+                    <p style="font-size:.78rem;color:var(--text-dim);margin-bottom:0">Pay in cash when your order
+                        arrives at your doorstep. No online payment needed.</p>
+                </div>
+
+                <button class="btn-cod" id="pay-btn" onclick="placeOrder()">
+                    🛍️ Place Order — Cash on Delivery
+                </button>
+                <p style="text-align:center;font-size:.75rem;color:var(--text-dim);margin-top:.75rem">✅ Free
+                    cancellation within 24 hours. Order confirmation sent to your email.</p>
+            </div>
+
+            <!-- ── Right: Order Summary ── -->
+            <div class="order-summary-card">
+                <h3 style="font-family:Syne,sans-serif;font-weight:800;margin-bottom:1rem">Order Summary</h3>
+                <div id="checkout-items"></div>
+                <div style="margin-top:1rem">
+                    <div class="summary-row"><span>Subtotal</span><span id="co-subtotal">₹0</span></div>
+                    <div class="summary-row"><span>Shipping</span><span id="co-shipping">₹49</span></div>
+                    <div class="summary-total"><span>Total</span><span id="co-total">₹0</span></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Redirect if cart is empty
+            const cart = JSON.parse(localStorage.getItem('shellux_cart') || '[]');
+            if (!cart.length) { window.location.href = 'index.html'; return; }
+
+            const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+            const shipping = subtotal >= 499 ? 0 : 49;
+            const total = subtotal + shipping;
+
+            document.getElementById('co-subtotal').textContent = '₹' + subtotal.toLocaleString('en-IN');
+            document.getElementById('co-shipping').textContent = shipping === 0 ? 'FREE ✓' : '₹' + shipping;
+            document.getElementById('co-total').textContent = '₹' + total.toLocaleString('en-IN');
+
+            document.getElementById('checkout-items').innerHTML = cart.map(i => `
+    <div class="order-item">
+      <img src="${i.images[0]}" alt="${i.name}" loading="lazy"/>
+      <div style="flex:1">
+        <div class="order-item-name">${i.name}</div>
+        <div class="order-item-meta">${i.selectedModel || ''} × ${i.qty}</div>
+      </div>
+      <span style="font-weight:600">₹${(i.price * i.qty).toLocaleString('en-IN')}</span>
+    </div>`).join('');
+
+            // Pre-fill email from auth
+            initSupabase();
+            setTimeout(async () => {
+                const { data: { user } } = await window.supabaseClient?.auth?.getUser() || { data: {} };
+                if (user) {
+                    document.getElementById('ch-email').value = user.email || '';
+                    document.getElementById('ch-name').value = user.user_metadata?.full_name || '';
+                }
+            }, 500);
+        });
+
+        async function placeOrder() {
+            const name = document.getElementById('ch-name').value.trim();
+            const email = document.getElementById('ch-email').value.trim();
+            const phone = document.getElementById('ch-phone').value.trim();
+            const address = document.getElementById('ch-address').value.trim();
+            const city = document.getElementById('ch-city').value.trim();
+            const state = document.getElementById('ch-state').value.trim();
+            const pincode = document.getElementById('ch-pincode').value.trim();
+
+            if (!name || !email || !phone || !address || !city || !pincode) {
+                showToast('Please fill all required fields', 'error'); return;
+            }
+            if (phone.length < 10) {
+                showToast('Enter a valid 10-digit phone number', 'error'); return;
+            }
+
+            const cart = JSON.parse(localStorage.getItem('shellux_cart') || '[]');
+            const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+            const shipping = subtotal >= 499 ? 0 : 49;
+            const total = subtotal + shipping;
+
+            const btn = document.getElementById('pay-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner-inline"></div> Placing Order...';
+
+            try {
+                const sb = window.supabaseClient;
+                let orderId = 'COD_' + Date.now();
+
+                if (sb) {
+                    const { data: { user } } = await sb.auth.getUser().catch(() => ({ data: {} }));
+                    const { data: order, error } = await sb.from('orders').insert({
+                        user_id: user?.id || null,
+                        customer_email: email,                        // Required for notifications
+                        customer_name: name,                         // Required for notifications
+                        user_email: email,                        // Legacy field
+                        user_name: name,                         // Legacy field
+                        user_phone: phone,
+                        items: cart.map(i => ({
+                            id: i.id,
+                            name: i.name,
+                            price: i.price,
+                            qty: i.qty,
+                            images: i.images || [],
+                            selectedModel: i.selectedModel || '',
+                            selectedColor: i.selectedColor || ''
+                        })),
+                        subtotal,
+                        shipping,
+                        total,
+                        address: { name, phone, street: address, city, state, pincode },
+                        payment_method: 'cod',
+                        payment_status: 'cod',
+                        status: 'ordered',                    // Initial status
+                        status_history: [{                            // Initial history entry
+                            status: 'ordered',
+                            note: 'Order placed by customer',
+                            timestamp: new Date().toISOString()
+                        }]
+                    }).select().single();
+
+                    if (!error && order) orderId = order.id;
+                    if (error) console.error('Supabase order error:', error);
+                }
+
+                // ── Send confirmation email ──
+                ShelluxMailer.emailOrderPlaced({
+                    name,
+                    email,
+                    orderId,
+                    items: cart,
+                    total,
+                    address: { name, phone, street: address, city, state, pincode }
+                });
+
+                // Clear cart
+                localStorage.removeItem('shellux_cart');
+
+                // Go to success page
+                window.location.href = `order-success.html?orderId=${orderId}&cod=true&name=${encodeURIComponent(name)}&total=${total}`;
+
+            } catch (err) {
+                console.error('Order error:', err);
+                btn.disabled = false;
+                btn.innerHTML = '🛍️ Place Order — Cash on Delivery';
+                showToast('Something went wrong. Please try again.', 'error');
+            }
+        }
+
+        function showToast(msg, type) {
+            const c = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            t.className = 'toast ' + (type || '');
+            t.innerHTML = `<span>${type === 'error' ? '❌' : 'ℹ️'}</span><span>${msg}</span>`;
+            c.appendChild(t);
+            setTimeout(() => t.remove(), 3200);
+        }
+    </script>
+</body>
+
+</html>

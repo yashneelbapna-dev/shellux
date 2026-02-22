@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 50" fill="none">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7c5cfc"/>
+      <stop offset="100%" stop-color="#fc5c7d"/>
+    </linearGradient>
+  </defs>
+  <path d="M8 12 L20 8 L26 25 L20 42 L8 38 L4 25Z" fill="url(#g)" opacity="0.9"/>
+  <path d="M20 8 L30 12 L30 38 L20 42 L26 25Z" fill="url(#g)" opacity="0.55"/>
+  <text x="38" y="34" font-family="Syne,sans-serif" font-weight="800" font-size="25" fill="url(#g)" letter-spacing="3">SHELLUX</text>
+</svg>
